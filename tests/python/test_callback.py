@@ -366,6 +366,29 @@ class TestCallbacks:
         for i in range(1, 10):
             assert (tmp_path / f"model_{i}.pkl").exists()
 
+    @pytest.mark.parametrize("as_pickle", [False, True])
+    def test_check_point_creates_directory(
+        self, breast_cancer: BreastCancer, tmp_path: Path, as_pickle: bool
+    ) -> None:
+        # The checkpoint directory is created upfront instead of failing at
+        # the first checkpoint when it doesn't exist.
+        X, y = breast_cancer.full
+        m = xgb.DMatrix(X, y)
+        directory = tmp_path / "checkpoints" / "nested"
+        check_point = xgb.callback.TrainingCheckPoint(
+            directory=directory, interval=2, as_pickle=as_pickle, name="model"
+        )
+        xgb.train(
+            {"objective": "binary:logistic"},
+            m,
+            num_boost_round=5,
+            verbose_eval=False,
+            callbacks=[check_point],
+        )
+        ext = "pkl" if as_pickle else xgb.callback.TrainingCheckPoint.default_format
+        assert (directory / f"model_2.{ext}").exists()
+        assert (directory / f"model_4.{ext}").exists()
+
     def test_callback_list(self) -> None:
         @dataclass
         class Counter(xgb.callback.TrainingCallback):
