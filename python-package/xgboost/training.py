@@ -415,7 +415,28 @@ def mknfold(
             out_idset = [x[1] for x in folds]
         except TypeError:
             # Custom stratification using Sklearn KFoldSplit object
-            splits = list(folds.split(X=dall.get_label(), y=dall.get_label()))
+            label = dall.get_label()
+            if label.size != 0 and label.shape[0] == dall.num_row():
+                splits = list(folds.split(X=label, y=label))
+            else:
+                # The DMatrix doesn't carry a plain label array, e.g. the
+                # survival objectives with only label bounds set. Splitters
+                # that don't need labels, like `KFold`, only need the number
+                # of samples; stratified splitters cannot work here.
+                try:
+                    from sklearn.model_selection import StratifiedKFold
+
+                    is_stratified = isinstance(folds, StratifiedKFold)
+                except ImportError:
+                    is_stratified = False
+                if is_stratified:
+                    raise XGBoostError(
+                        "Stratified cross-validation requires a label array, "
+                        "but this DMatrix doesn't carry one (only label "
+                        "bounds, e.g. for survival objectives). Use "
+                        "`stratified=False` or a `KFold` splitter instead."
+                    )
+                splits = list(folds.split(X=np.zeros(dall.num_row()), y=None))
             in_idset = [x[0] for x in splits]
             out_idset = [x[1] for x in splits]
         nfold = len(out_idset)
@@ -428,10 +449,17 @@ def mknfold(
                 "sklearn needs to be installed in order to use stratified cv"
             ) from e
 
+        label = dall.get_label()
+        if label.size == 0 or label.shape[0] != dall.num_row():
+            raise XGBoostError(
+                "Stratified cross-validation requires a label array, but "
+                "this DMatrix doesn't carry one (only label bounds, e.g. "
+                "for survival objectives). Use `stratified=False` instead."
+            )
         sfk = StratifiedKFold(
             n_splits=nfold, shuffle=shuffle, random_state=seed if shuffle else None
         )
-        splits = list(sfk.split(X=dall.get_label(), y=dall.get_label()))
+        splits = list(sfk.split(X=label, y=label))
         in_idset = [x[0] for x in splits]
         out_idset = [x[1] for x in splits]
         nfold = len(out_idset)
