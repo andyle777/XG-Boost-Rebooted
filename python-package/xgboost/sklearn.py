@@ -1770,6 +1770,15 @@ PredtT = TypeVar("PredtT", bound=np.ndarray)
 
 def _cls_predict_proba(n_classes: int, prediction: PredtT, vstack: Callable) -> PredtT:
     assert len(prediction.shape) <= 2
+    if n_classes == 1:
+        # Fitted on a single class, which is always label 0 as XGBoost
+        # requires the labels to be encoded as 0..n_classes-1. The binary
+        # output is the probability of the unseen positive class, so the
+        # probability of the only known class is its complement. Return a
+        # single column so that the output has one column per entry in
+        # `classes_`, matching the scikit-learn convention (e.g.
+        # `DummyClassifier`).
+        return (1.0 - prediction).reshape(-1, 1)
     if len(prediction.shape) == 2 and prediction.shape[1] == n_classes:
         # multi-class
         return prediction
