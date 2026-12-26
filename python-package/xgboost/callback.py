@@ -607,7 +607,7 @@ class TrainingCheckPoint(TrainingCallback):
     ----------
 
     directory :
-        Output model directory.
+        Output model directory. The directory is created if it doesn't exist.
     name :
         pattern of output model file.  Models will be saved as name_0.ubj, name_1.ubj,
         name_2.ubj ....
@@ -639,6 +639,12 @@ class TrainingCheckPoint(TrainingCallback):
 
     def before_training(self, model: _Model) -> _Model:
         self._start = model.num_boosted_rounds()
+        if collective.get_rank() == 0:
+            # Create the output directory upfront so that the first checkpoint
+            # doesn't fail (after `interval` rounds of training) when the
+            # directory doesn't exist yet. Only the first worker writes
+            # checkpoints.
+            os.makedirs(self._path, exist_ok=True)
         return model
 
     def after_iteration(self, model: _Model, epoch: int, evals_log: EvalsLog) -> bool:
