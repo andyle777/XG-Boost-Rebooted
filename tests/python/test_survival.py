@@ -55,6 +55,49 @@ def test_default_metric(toy_data: Tuple[xgb.DMatrix, np.ndarray, np.ndarray]) ->
     run(None)
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason=(
+        "https://github.com/dmlc/xgboost/issues/12645: post-training "
+        "`Booster.eval` computed `aft-nloglik` with scale 1.0 instead of the "
+        "trained `aft_loss_distribution_scale`. Confirmed on the 3.5.0 "
+        "release (curve 1.690211 vs eval 1.559707 at scale 1.7; exact "
+        "agreement at scale 1.0). The fork head carries the parameter "
+        "through the metric configuration on every traced path, so this "
+        "test also guards that wiring: remove the marker once it passes."
+    ),
+)
+def test_aft_nloglik_eval_uses_trained_scale() -> None:
+    rng = np.random.default_rng(1)
+    n = 3000
+    X = rng.normal(size=(n, 5))
+    t = np.exp(2 + X[:, 0] + rng.normal(size=n))
+    c = rng.integers(1, 20, n)
+    event = np.ceil(t) <= c
+    lower = np.where(event, np.ceil(t) - 1, c).astype(np.float32)
+    upper = np.where(event, np.ceil(t), np.inf).astype(np.float32)
+    dtrain = xgb.DMatrix(X, label_lower_bound=lower, label_upper_bound=upper)
+
+    params = {
+        "objective": "survival:aft",
+        "aft_loss_distribution": "normal",
+        "aft_loss_distribution_scale": 1.7,
+        "eval_metric": "aft-nloglik",
+    }
+    evals_result: dict = {}
+    booster = xgb.train(
+        params,
+        dtrain,
+        num_boost_round=5,
+        evals=[(dtrain, "train")],
+        evals_result=evals_result,
+        verbose_eval=False,
+    )
+    curve = evals_result["train"]["aft-nloglik"][-1]
+    after = float(booster.eval(dtrain).split(":")[1])
+    assert curve == pytest.approx(after, rel=1e-6)
+
+
 def test_aft_survival_toy_data(
     toy_data: Tuple[xgb.DMatrix, np.ndarray, np.ndarray],
 ) -> None:
