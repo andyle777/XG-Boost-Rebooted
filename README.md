@@ -18,6 +18,17 @@
 [Contributors](CONTRIBUTORS.md) |
 [Release Notes](https://xgboost.readthedocs.io/en/latest/changes/index.html)
 
+## This fork — XG-Boost-Rebooted
+
+Fork of [dmlc/xgboost](https://github.com/dmlc/xgboost). **All credit for XGBoost itself belongs to its original creators**: the DMLC community and the contributors in [CONTRIBUTORS.md](CONTRIBUTORS.md), founded on Tianqi Chen and Carlos Guestrin's *XGBoost: A Scalable Tree Boosting System* (KDD 2016). Apache-2.0; the LICENSE is unchanged. This fork's delta is small, tested, and listed in full:
+
+- **`python-package/xgboost/callback.py`** — `TrainingCheckPoint(directory=...)` failed when the checkpoint directory did not exist yet; `before_training` now creates it. Test: `test_check_point_creates_directory`.
+- **`python-package/xgboost/training.py`** — `xgboost.cv` crashed when given a user-supplied scikit-learn splitter; `mknfold` now handles real splitters.
+- **`python-package/xgboost/sklearn.py`** — `predict_proba` assumed at least two classes; `_cls_predict_proba` now handles the single-class case. Test: `test_predict_proba_single_class`.
+- **`.github/workflows/fork-python-tests.yml`** — a fork Python CI workflow running the affected test files (`test_callback.py`, `test_basic.py`, `test_with_sklearn.py`, `test_updaters.py`, `test_survival.py`).
+
+**Inspiration and research direction (not yet implemented):** the sampling literature surveyed for this fork — CatBoost's ordered boosting (Prokhorenkova et al., 2018) and Minimal Variance Sampling, which a 153-dataset comparison found ahead of GOSS (97 wins vs 55 head-to-head, +0.12% mean ROC-AUC at 80% sampling). MVS is the register's leading candidate for a future sampling contribution; nothing of it is in the tree today, and this section will not claim otherwise.
+
 XGBoost is an optimized distributed gradient boosting library designed to be highly ***efficient***, ***flexible*** and ***portable***.
 It implements machine learning algorithms under the [Gradient Boosting](https://en.wikipedia.org/wiki/Gradient_boosting) framework.
 XGBoost provides a parallel tree boosting (also known as GBDT, GBM) that solve many data science problems in a fast and accurate way.
