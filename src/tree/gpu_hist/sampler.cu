@@ -149,8 +149,10 @@ void UniformSampling::ApplySampling(Context const* ctx, linalg::Matrix<GradientP
       GradientPair{});
 }
 
-GradientBasedSampling::GradientBasedSampling(std::size_t n_samples, float subsample)
+GradientBasedSampling::GradientBasedSampling(std::size_t n_samples, float subsample,
+                                             float mvs_lambda)
     : subsample_{subsample},
+      mvs_lambda_{mvs_lambda},
       reg_abs_grad_(n_samples, 0.0f),
       thresholds_(n_samples + 1, 0.0f),
       grad_csum_(n_samples, 0.0f) {}
@@ -168,11 +170,11 @@ SamplingInfo GradientBasedSampling::GetSamplingInfo() const {
 
 template <typename GPair, typename ToFloat>
 void ReduceGradImpl(Context const* ctx, linalg::MatrixView<GPair const> gpairs, ToFloat&& to_float,
-                    common::Span<float> reg_abs_grad) {
+                    common::Span<float> reg_abs_grad, float mvs_lambda) {
   auto n_segments = gpairs.Shape(0);
   CHECK_EQ(n_segments, reg_abs_grad.size());
   auto n_targets = gpairs.Shape(1);
-  auto grad_op = MvsGradOp{kDefaultMvsLambda};
+  auto grad_op = MvsGradOp{mvs_lambda};
 
   auto in_it = thrust::make_transform_iterator(
       thrust::make_zip_iterator(dh::make_counting_iterator(0ul), linalg::tcbegin(gpairs)),
@@ -209,13 +211,14 @@ void ReduceGradImpl(Context const* ctx, linalg::MatrixView<GPair const> gpairs, 
 }
 
 void ReduceGrad(Context const* ctx, linalg::MatrixView<GradientPairInt64 const> gpairs,
-                common::Span<GradientQuantiser const> roundings, common::Span<float> reg_abs_grad) {
+                common::Span<GradientQuantiser const> roundings, common::Span<float> reg_abs_grad,
+                float mvs_lambda) {
   auto n_targets = gpairs.Shape(1);
   auto to_float = [=] XGBOOST_DEVICE(std::size_t i, GradientPairInt64 gpair) {
     auto cidx = i % n_targets;
     return roundings[cidx].ToFloatingPoint(gpair);
   };
-  ReduceGradImpl(ctx, gpairs, to_float, reg_abs_grad);
+  ReduceGradImpl(ctx, gpairs, to_float, reg_abs_grad, mvs_lambda);
 }
 
 std::size_t CalculateThresholdIndex(Context const* ctx, common::Span<float> sorted_rag,
@@ -269,7 +272,7 @@ void GradientBasedSampling::Sample(Context const* ctx, linalg::MatrixView<Gradie
   }
 
   // Create the regularized absolute gradient.
-  ReduceGrad(ctx, gpair, roundings, dh::ToSpan(reg_abs_grad_));
+  ReduceGrad(ctx, gpair, roundings, dh::ToSpan(reg_abs_grad_), mvs_lambda_);
   thrust::transform(cuctx->CTP(), reg_abs_grad_.cbegin(), reg_abs_grad_.cend(),
                     reg_abs_grad_.begin(),
                     [] XGBOOST_DEVICE(float gpair) { return cuda::std::sqrt(gpair); });
@@ -308,7 +311,7 @@ void GradientBasedSampling::ApplySampling(Context const* ctx,
                     });
 }
 
-Sampler::Sampler(bst_idx_t n_samples, float subsample, int sampling_method) {
+Sampler::Sampler(bst_idx_t n_samples, float subsample, int sampling_method, float mvs_lambda) {
   bool is_sampling = subsample < 1.0;
 
   if (!is_sampling) {
@@ -322,7 +325,7 @@ Sampler::Sampler(bst_idx_t n_samples, float subsample, int sampling_method) {
       break;
     }
     case TrainParam::kGradientBased: {
-      strategy_ = std::make_unique<GradientBasedSampling>(n_samples, subsample);
+      strategy_ = std::make_unique<GradientBasedSampling>(n_samples, subsample, mvs_lambda);
       break;
     }
     default:

@@ -27,7 +27,25 @@ Fork of [dmlc/xgboost](https://github.com/dmlc/xgboost). **All credit for XGBoos
 - **`python-package/xgboost/sklearn.py`** — `predict_proba` assumed at least two classes; `_cls_predict_proba` now handles the single-class case. Test: `test_predict_proba_single_class`.
 - **`.github/workflows/fork-python-tests.yml`** — a fork Python CI workflow running the affected test files (`test_callback.py`, `test_basic.py`, `test_with_sklearn.py`, `test_updaters.py`, `test_survival.py`).
 
-**Inspiration and research direction:** the sampling literature surveyed for this fork — CatBoost's ordered boosting (Prokhorenkova et al., 2018) and Minimal Variance Sampling (Ibragimov & Gusev, NeurIPS 2019), which a 153-dataset comparison found ahead of GOSS (97 wins vs 55 head-to-head, +0.12% mean ROC-AUC at 80% sampling). One correction to this fork's own earlier research register, found on re-inspection (27 Dec 2026): gradient-based sampling in the MVS family is **already implemented upstream** and inherited by this fork — `sampling_method="gradient_based"` (selection probability proportional to √(g² + λh²), λ = 0.1 fixed in `src/tree/hist/sampler.h`), supported on CPU and GPU for `tree_method="hist"` since XGBoost 3.2 (and it also runs under `approx`, which shares the CPU sampler; `exact`/`colmaker` rejects it with an explicit check). What this fork has **not** done is add any sampling code of its own: no fork-authored MVS variant, no tunable λ, and no extension to other tree methods. Any such work is a future, separately-decided contribution, and this section will not claim otherwise.
+**Inspiration and research direction:** the sampling literature surveyed for this fork — CatBoost's ordered boosting (Prokhorenkova et al., 2018) and Minimal Variance Sampling (Ibragimov & Gusev, NeurIPS 2019), which a 153-dataset comparison found ahead of GOSS (97 wins vs 55 head-to-head, +0.12% mean ROC-AUC at 80% sampling). One correction to this fork's own earlier research register, found on re-inspection (27 Dec 2026): gradient-based sampling in the MVS family is **already implemented upstream** and inherited by this fork — `sampling_method="gradient_based"` (selection probability proportional to √(g² + λh²), λ = 0.1 fixed in `src/tree/hist/sampler.h`), supported on CPU and GPU for `tree_method="hist"` since XGBoost 3.2 (and it also runs under `approx`, which shares the CPU sampler; `exact`/`colmaker` rejects it with an explicit check). This fork now makes λ tunable via the ``mvs_lambda`` training parameter (default 0.1, which is exactly the upstream behaviour — models trained at the default are bit-identical to upstream). Setting ``mvs_lambda = 0`` drops the hessian term, so the per-row score is the gradient magnitude only; negative values are rejected. ``mvs_lambda`` only takes effect when ``sampling_method="gradient_based"``. A λ sweep and a validation benchmark accompany this change. The fork still adds no MVS variant of its own and no extension to other tree methods.
+
+### Results (27 Dec 2026)
+
+**Validation benchmark.** `gradient_based` vs `uniform` sampling was run on 13 real datasets (a subset of the 153 datasets in the MVS19 comparison), under this protocol: subsample=0.8, `tree_method="hist"`, max_depth=6, eta=0.1, 100 trees, nthread=2, 5 seeds (1994, 7, 42, 101, 2027), stratified 80/20 split. Result: **2 wins / 8 losses / 3 ties for `gradient_based`, mean delta −0.00153 ROC-AUC points**. The register's +0.12% mean ROC-AUC (153 datasets, CatBoost-side) was **not** reproduced on this subset. The full 153-dataset run remains outstanding; it needs the 153 OpenML ids added to the harness table, the data pre-fetched, and roughly an hour of compute at the measured mix.
+
+**`mvs_lambda` sweep.** Same protocol and datasets, `gradient_based` at each λ vs the `uniform` control (the uniform column was identical across all five runs):
+
+| λ | mean ROC-AUC (gradient_based) | W/L/T vs uniform | mean delta (ROC-AUC points) |
+|---|---|---|---|
+| 0 | 0.94179 | 3/8/2 | −0.00125 |
+| 0.01 | 0.94178 | 3/8/2 | −0.00126 |
+| 0.1 | 0.94151 | 2/8/3 | −0.00153 |
+| 0.5 | 0.94093 | 2/9/2 | −0.00211 |
+| 1.0 | 0.94098 | 3/8/2 | −0.00206 |
+
+Read: λ shows no meaningful sensitivity on this subset — every λ is slightly negative vs uniform, and the spread across λ (about 0.0009 ROC-AUC points in mean delta) is small; if anything, larger λ trends marginally worse. The λ=0.1 column reproduces the validation benchmark's `gradient_based` column exactly, as expected from the bit-exactness of the default.
+
+The harness and the full result files (per-dataset, per-seed) are in [`benchmarks/`](benchmarks/).
 
 XGBoost is an optimized distributed gradient boosting library designed to be highly ***efficient***, ***flexible*** and ***portable***.
 It implements machine learning algorithms under the [Gradient Boosting](https://en.wikipedia.org/wiki/Gradient_boosting) framework.

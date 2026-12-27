@@ -38,12 +38,12 @@ void ParallelSampling(Context const* ctx, bst_idx_t n_samples, std::uint64_t ini
 namespace {
 [[nodiscard]] float CalcSamplingInfo(Context const* ctx,
                                      linalg::MatrixView<GradientPair const> gpairs, float subsample,
-                                     std::vector<float>* p_reg_abs_grad) {
+                                     float mvs_lambda, std::vector<float>* p_reg_abs_grad) {
   std::size_t n_samples = gpairs.Shape(0);
   std::size_t sample_rows = static_cast<std::size_t>(n_samples * subsample);
 
   std::vector<float> thresholds;
-  *p_reg_abs_grad = CalcRegAbsGrad(ctx, gpairs, &thresholds);
+  *p_reg_abs_grad = CalcRegAbsGrad(ctx, gpairs, &thresholds, mvs_lambda);
 
   std::vector<float> grad_csum(n_samples);
   std::partial_sum(thresholds.begin(), thresholds.end() - 1, grad_csum.begin());
@@ -123,8 +123,7 @@ void UniformSample(Context const* ctx, linalg::MatrixView<GradientPair> out, flo
 }  // namespace
 
 std::vector<float> CalcRegAbsGrad(Context const* ctx, linalg::MatrixView<GradientPair const> gpairs,
-                                  std::vector<float>* p_thresholds) {
-  float mvs_lambda = kDefaultMvsLambda;
+                                  std::vector<float>* p_thresholds, float mvs_lambda) {
   std::size_t n_samples = gpairs.Shape(0);
   std::size_t n_targets = gpairs.Shape(1);
   std::vector<float> reg_abs_grad(n_samples);
@@ -210,7 +209,7 @@ void Sampler::Sample(Context const* ctx, linalg::MatrixView<GradientPair> out) {
         break;
       }
       std::vector<float> reg_abs_grad;
-      auto threshold = CalcSamplingInfo(ctx, out, subsample_, &reg_abs_grad);
+      auto threshold = CalcSamplingInfo(ctx, out, subsample_, mvs_lambda_, &reg_abs_grad);
       GradientBasedSampling(ctx, out, common::Span{reg_abs_grad}, threshold, initial_seed_);
       break;
     }
@@ -237,7 +236,7 @@ void Sampler::ApplySampling(Context const* ctx, linalg::MatrixView<GradientPair 
         break;
       }
       std::vector<float> reg_abs_grad;
-      auto threshold = CalcSamplingInfo(ctx, split_gpair, subsample_, &reg_abs_grad);
+      auto threshold = CalcSamplingInfo(ctx, split_gpair, subsample_, mvs_lambda_, &reg_abs_grad);
       ApplyMvsWeights(ctx, value_gpair, reg_abs_grad, threshold, initial_seed_);
       break;
     }

@@ -1,0 +1,494 @@
+{
+  "protocol": {
+    "subsample": 0.8,
+    "tree_method": "hist",
+    "max_depth": 6,
+    "eta": 0.1,
+    "n_estimators": 100,
+    "nthread": 2,
+    "seeds": [
+      1994,
+      7,
+      42,
+      101,
+      2027
+    ],
+    "extra_params": {},
+    "xgboost_version": "3.6.0-dev"
+  },
+  "note": "lambda sweep on new lib (mvs_lambda tunable), same protocol/datasets/seeds as mvs19_subset_results; uniform column is control",
+  "lambdas": {
+    "0": {
+      "n": 13,
+      "wins": 3,
+      "losses": 8,
+      "ties": 2,
+      "mean_delta": -0.0012521496805299416,
+      "mean_auc_gradient_based": 0.9417928672032578,
+      "mean_auc_uniform": 0.9430450168837877,
+      "per_dataset": {
+        "adult": {
+          "uniform": 0.9290409606992831,
+          "gradient_based": 0.9294409278219614,
+          "delta": 0.000399967122678313,
+          "outcome": "win"
+        },
+        "bank-marketing": {
+          "uniform": 0.9354110791382233,
+          "gradient_based": 0.9350436132019748,
+          "delta": -0.0003674659362484789,
+          "outcome": "loss"
+        },
+        "spambase": {
+          "uniform": 0.9881646375781272,
+          "gradient_based": 0.9885393524689713,
+          "delta": 0.0003747148908440634,
+          "outcome": "win"
+        },
+        "phoneme": {
+          "uniform": 0.9502559994714851,
+          "gradient_based": 0.947742249822452,
+          "delta": -0.002513749649033059,
+          "outcome": "loss"
+        },
+        "electricity": {
+          "uniform": 0.9496377443525095,
+          "gradient_based": 0.94854289461672,
+          "delta": -0.0010948497357894382,
+          "outcome": "loss"
+        },
+        "diabetes": {
+          "uniform": 0.8107777777777777,
+          "gradient_based": 0.8073333333333335,
+          "delta": -0.00344444444444425,
+          "outcome": "loss"
+        },
+        "sonar": {
+          "uniform": 0.9349999999999998,
+          "gradient_based": 0.9336363636363636,
+          "delta": -0.0013636363636362336,
+          "outcome": "loss"
+        },
+        "ionosphere": {
+          "uniform": 0.9699130434782608,
+          "gradient_based": 0.9655652173913044,
+          "delta": -0.004347826086956386,
+          "outcome": "loss"
+        },
+        "kr-vs-kp": {
+          "uniform": 0.9994814292982662,
+          "gradient_based": 0.9995352432390122,
+          "delta": 5.381394074599477e-05,
+          "outcome": "tie"
+        },
+        "mushroom": {
+          "uniform": 1.0,
+          "gradient_based": 1.0,
+          "delta": 0.0,
+          "outcome": "tie"
+        },
+        "churn": {
+          "uniform": 0.9143536521932976,
+          "gradient_based": 0.9173358432615857,
+          "delta": 0.0029821910682881203,
+          "outcome": "win"
+        },
+        "satimage": {
+          "uniform": 0.963126959517657,
+          "gradient_based": 0.9601061154177433,
+          "delta": -0.0030208440999137665,
+          "outcome": "loss"
+        },
+        "covtype": {
+          "uniform": 0.9144219359843533,
+          "gradient_based": 0.9104861194309292,
+          "delta": -0.003935816553424121,
+          "outcome": "loss"
+        }
+      },
+      "failures": []
+    },
+    "0.01": {
+      "n": 13,
+      "wins": 3,
+      "losses": 8,
+      "ties": 2,
+      "mean_delta": -0.0012615972526522229,
+      "mean_auc_gradient_based": 0.9417834196311355,
+      "mean_auc_uniform": 0.9430450168837877,
+      "per_dataset": {
+        "adult": {
+          "uniform": 0.9290409606992831,
+          "gradient_based": 0.9294887530435411,
+          "delta": 0.0004477923442579579,
+          "outcome": "win"
+        },
+        "bank-marketing": {
+          "uniform": 0.9354110791382233,
+          "gradient_based": 0.9352593295794452,
+          "delta": -0.00015174955877805818,
+          "outcome": "loss"
+        },
+        "spambase": {
+          "uniform": 0.9881646375781272,
+          "gradient_based": 0.9884475251044167,
+          "delta": 0.0002828875262894659,
+          "outcome": "win"
+        },
+        "phoneme": {
+          "uniform": 0.9502559994714851,
+          "gradient_based": 0.9479181462335046,
+          "delta": -0.002337853237980525,
+          "outcome": "loss"
+        },
+        "electricity": {
+          "uniform": 0.9496377443525095,
+          "gradient_based": 0.9492777760059639,
+          "delta": -0.0003599683465456138,
+          "outcome": "loss"
+        },
+        "diabetes": {
+          "uniform": 0.8107777777777777,
+          "gradient_based": 0.8082222222222223,
+          "delta": -0.002555555555555422,
+          "outcome": "loss"
+        },
+        "sonar": {
+          "uniform": 0.9349999999999998,
+          "gradient_based": 0.9309090909090909,
+          "delta": -0.004090909090908923,
+          "outcome": "loss"
+        },
+        "ionosphere": {
+          "uniform": 0.9699130434782608,
+          "gradient_based": 0.9666086956521738,
+          "delta": -0.0033043478260870174,
+          "outcome": "loss"
+        },
+        "kr-vs-kp": {
+          "uniform": 0.9994814292982662,
+          "gradient_based": 0.9995166529685726,
+          "delta": 3.5223670306394617e-05,
+          "outcome": "tie"
+        },
+        "mushroom": {
+          "uniform": 1.0,
+          "gradient_based": 1.0,
+          "delta": 0.0,
+          "outcome": "tie"
+        },
+        "churn": {
+          "uniform": 0.9143536521932976,
+          "gradient_based": 0.9178312238377133,
+          "delta": 0.0034775716444157556,
+          "outcome": "win"
+        },
+        "satimage": {
+          "uniform": 0.963126959517657,
+          "gradient_based": 0.9601929371231697,
+          "delta": -0.002934022394487368,
+          "outcome": "loss"
+        },
+        "covtype": {
+          "uniform": 0.9144219359843533,
+          "gradient_based": 0.9095121025249477,
+          "delta": -0.004909833459405544,
+          "outcome": "loss"
+        }
+      },
+      "failures": []
+    },
+    "0.1": {
+      "n": 13,
+      "wins": 2,
+      "losses": 8,
+      "ties": 3,
+      "mean_delta": -0.0015326758652185384,
+      "mean_auc_gradient_based": 0.9415123410185692,
+      "mean_auc_uniform": 0.9430450168837877,
+      "per_dataset": {
+        "adult": {
+          "uniform": 0.9290409606992831,
+          "gradient_based": 0.9296533583735119,
+          "delta": 0.0006123976742288262,
+          "outcome": "win"
+        },
+        "bank-marketing": {
+          "uniform": 0.9354110791382233,
+          "gradient_based": 0.9347039995833397,
+          "delta": -0.0007070795548835829,
+          "outcome": "loss"
+        },
+        "spambase": {
+          "uniform": 0.9881646375781272,
+          "gradient_based": 0.9881443960622847,
+          "delta": -2.024151584256728e-05,
+          "outcome": "tie"
+        },
+        "phoneme": {
+          "uniform": 0.9502559994714851,
+          "gradient_based": 0.9477897335953888,
+          "delta": -0.0024662658760963296,
+          "outcome": "loss"
+        },
+        "electricity": {
+          "uniform": 0.9496377443525095,
+          "gradient_based": 0.9491273473488239,
+          "delta": -0.0005103970036856031,
+          "outcome": "loss"
+        },
+        "diabetes": {
+          "uniform": 0.8107777777777777,
+          "gradient_based": 0.8058888888888889,
+          "delta": -0.0048888888888888316,
+          "outcome": "loss"
+        },
+        "sonar": {
+          "uniform": 0.9349999999999998,
+          "gradient_based": 0.934090909090909,
+          "delta": -0.0009090909090908594,
+          "outcome": "loss"
+        },
+        "ionosphere": {
+          "uniform": 0.9699130434782608,
+          "gradient_based": 0.965391304347826,
+          "delta": -0.004521739130434743,
+          "outcome": "loss"
+        },
+        "kr-vs-kp": {
+          "uniform": 0.9994814292982662,
+          "gradient_based": 0.9994882783452702,
+          "delta": 6.849047003987252e-06,
+          "outcome": "tie"
+        },
+        "mushroom": {
+          "uniform": 1.0,
+          "gradient_based": 1.0,
+          "delta": 0.0,
+          "outcome": "tie"
+        },
+        "churn": {
+          "uniform": 0.9143536521932976,
+          "gradient_based": 0.9159702441400606,
+          "delta": 0.0016165919467630019,
+          "outcome": "win"
+        },
+        "satimage": {
+          "uniform": 0.963126959517657,
+          "gradient_based": 0.960337639965547,
+          "delta": -0.0027893195521100367,
+          "outcome": "loss"
+        },
+        "covtype": {
+          "uniform": 0.9144219359843533,
+          "gradient_based": 0.909074333499549,
+          "delta": -0.005347602484804259,
+          "outcome": "loss"
+        }
+      },
+      "failures": []
+    },
+    "0.5": {
+      "n": 13,
+      "wins": 2,
+      "losses": 9,
+      "ties": 2,
+      "mean_delta": -0.0021124022736393167,
+      "mean_auc_gradient_based": 0.9409326146101484,
+      "mean_auc_uniform": 0.9430450168837877,
+      "per_dataset": {
+        "adult": {
+          "uniform": 0.9290409606992831,
+          "gradient_based": 0.9294260547478779,
+          "delta": 0.0003850940485947696,
+          "outcome": "win"
+        },
+        "bank-marketing": {
+          "uniform": 0.9354110791382233,
+          "gradient_based": 0.9352266833015117,
+          "delta": -0.00018439583671159276,
+          "outcome": "loss"
+        },
+        "spambase": {
+          "uniform": 0.9881646375781272,
+          "gradient_based": 0.9884213592424735,
+          "delta": 0.0002567216643463155,
+          "outcome": "win"
+        },
+        "phoneme": {
+          "uniform": 0.9502559994714851,
+          "gradient_based": 0.9476064049416155,
+          "delta": -0.00264959452986957,
+          "outcome": "loss"
+        },
+        "electricity": {
+          "uniform": 0.9496377443525095,
+          "gradient_based": 0.9486572945465562,
+          "delta": -0.000980449805953243,
+          "outcome": "loss"
+        },
+        "diabetes": {
+          "uniform": 0.8107777777777777,
+          "gradient_based": 0.8045185185185184,
+          "delta": -0.006259259259259298,
+          "outcome": "loss"
+        },
+        "sonar": {
+          "uniform": 0.9349999999999998,
+          "gradient_based": 0.929090909090909,
+          "delta": -0.005909090909090864,
+          "outcome": "loss"
+        },
+        "ionosphere": {
+          "uniform": 0.9699130434782608,
+          "gradient_based": 0.9662608695652175,
+          "delta": -0.0036521739130432884,
+          "outcome": "loss"
+        },
+        "kr-vs-kp": {
+          "uniform": 0.9994814292982662,
+          "gradient_based": 0.9994941489569881,
+          "delta": 1.2719658721849214e-05,
+          "outcome": "tie"
+        },
+        "mushroom": {
+          "uniform": 1.0,
+          "gradient_based": 1.0,
+          "delta": 0.0,
+          "outcome": "tie"
+        },
+        "churn": {
+          "uniform": 0.9143536521932976,
+          "gradient_based": 0.9127122912177279,
+          "delta": -0.0016413609755696612,
+          "outcome": "loss"
+        },
+        "satimage": {
+          "uniform": 0.963126959517657,
+          "gradient_based": 0.960668389319552,
+          "delta": -0.0024585701981050256,
+          "outcome": "loss"
+        },
+        "covtype": {
+          "uniform": 0.9144219359843533,
+          "gradient_based": 0.9100410664829818,
+          "delta": -0.004380869501371509,
+          "outcome": "loss"
+        }
+      },
+      "failures": []
+    },
+    "1.0": {
+      "n": 13,
+      "wins": 3,
+      "losses": 8,
+      "ties": 2,
+      "mean_delta": -0.0020630184660639117,
+      "mean_auc_gradient_based": 0.9409819984177238,
+      "mean_auc_uniform": 0.9430450168837877,
+      "per_dataset": {
+        "adult": {
+          "uniform": 0.9290409606992831,
+          "gradient_based": 0.929433485529086,
+          "delta": 0.00039252482980289827,
+          "outcome": "win"
+        },
+        "bank-marketing": {
+          "uniform": 0.9354110791382233,
+          "gradient_based": 0.9348018200477503,
+          "delta": -0.0006092590904730466,
+          "outcome": "loss"
+        },
+        "spambase": {
+          "uniform": 0.9881646375781272,
+          "gradient_based": 0.9884183970694235,
+          "delta": 0.000253759491296246,
+          "outcome": "win"
+        },
+        "phoneme": {
+          "uniform": 0.9502559994714851,
+          "gradient_based": 0.947811617421177,
+          "delta": -0.0024443820503080582,
+          "outcome": "loss"
+        },
+        "electricity": {
+          "uniform": 0.9496377443525095,
+          "gradient_based": 0.9493410181329643,
+          "delta": -0.00029672621954512923,
+          "outcome": "loss"
+        },
+        "diabetes": {
+          "uniform": 0.8107777777777777,
+          "gradient_based": 0.8104814814814816,
+          "delta": -0.00029629629629612797,
+          "outcome": "loss"
+        },
+        "sonar": {
+          "uniform": 0.9349999999999998,
+          "gradient_based": 0.9236363636363638,
+          "delta": -0.01136363636363602,
+          "outcome": "loss"
+        },
+        "ionosphere": {
+          "uniform": 0.9699130434782608,
+          "gradient_based": 0.9653913043478262,
+          "delta": -0.004521739130434632,
+          "outcome": "loss"
+        },
+        "kr-vs-kp": {
+          "uniform": 0.9994814292982662,
+          "gradient_based": 0.9995117607921413,
+          "delta": 3.0331493875102034e-05,
+          "outcome": "tie"
+        },
+        "mushroom": {
+          "uniform": 1.0,
+          "gradient_based": 1.0,
+          "delta": 0.0,
+          "outcome": "tie"
+        },
+        "churn": {
+          "uniform": 0.9143536521932976,
+          "gradient_based": 0.9156845746744937,
+          "delta": 0.0013309224811961506,
+          "outcome": "win"
+        },
+        "satimage": {
+          "uniform": 0.963126959517657,
+          "gradient_based": 0.9596899224806201,
+          "delta": -0.0034370370370369052,
+          "outcome": "loss"
+        },
+        "covtype": {
+          "uniform": 0.9144219359843533,
+          "gradient_based": 0.908564233817082,
+          "delta": -0.005857702167271328,
+          "outcome": "loss"
+        }
+      },
+      "failures": []
+    }
+  },
+  "cross_checks": {
+    "uniform_identical_across_all_runs_and_equal_to_B": true,
+    "lambda_0p1_gradient_based_vs_B_prechange": {
+      "max_abs_diff": 0.0,
+      "per_dataset_diff": {
+        "adult": 0.0,
+        "bank-marketing": 0.0,
+        "spambase": 0.0,
+        "phoneme": 0.0,
+        "electricity": 0.0,
+        "diabetes": 0.0,
+        "sonar": 0.0,
+        "ionosphere": 0.0,
+        "kr-vs-kp": 0.0,
+        "mushroom": 0.0,
+        "churn": 0.0,
+        "satimage": 0.0,
+        "covtype": 0.0
+      },
+      "exact_match": true
+    }
+  }
+}

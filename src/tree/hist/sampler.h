@@ -84,7 +84,8 @@ XGBOOST_DEVICE detail::GradientPairInternal<T> RescaleGrad(
 namespace cpu_impl {
 // Calculate regularized absolute gradient for each row.
 std::vector<float> CalcRegAbsGrad(Context const* ctx, linalg::MatrixView<GradientPair const> gpairs,
-                                  std::vector<float>* p_thresholds);
+                                  std::vector<float>* p_thresholds,
+                                  float mvs_lambda = kDefaultMvsLambda);
 
 float CalculateThreshold(common::Span<float const> sorted_rag, common::Span<float const> grad_csum,
                          bst_idx_t n_samples, bst_idx_t sample_rows);
@@ -92,7 +93,9 @@ float CalculateThreshold(common::Span<float const> sorted_rag, common::Span<floa
 class Sampler {
  public:
   explicit Sampler(TrainParam const& param)
-      : sampling_method_{param.sampling_method}, subsample_{param.subsample} {}
+      : sampling_method_{param.sampling_method},
+        subsample_{param.subsample},
+        mvs_lambda_{param.mvs_lambda} {}
 
   void Sample(Context const* ctx, linalg::MatrixView<GradientPair> out);
   /** Replay sampling on the value gradient using the original, unsampled split gradient. */
@@ -102,6 +105,7 @@ class Sampler {
  private:
   int sampling_method_{TrainParam::kUniform};
   float subsample_{1.0f};
+  float mvs_lambda_{kDefaultMvsLambda};
   bool is_sampling_{false};
   // Scalar state used to replay sampling without caching per-row probabilities or masks.
   std::uint64_t initial_seed_{0};

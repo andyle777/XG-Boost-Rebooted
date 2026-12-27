@@ -160,6 +160,16 @@ Parameters for Tree Booster
      split gradient, which may not be optimal with the full gradient. Use uniform sampling
      as an alternative.
 
+* ``mvs_lambda`` [default=0.1]
+
+  - Lambda for gradient-based (MVS) sampling: the per-row score is
+    :math:`\sqrt{g^2 + \mathrm{mvs\_lambda} \cdot h^2}`, summed over targets.
+  - ``mvs_lambda = 0`` uses the gradient magnitude only (the hessian term is dropped).
+  - Negative values are rejected (range: [0,∞]).
+  - Only used when ``sampling_method`` is set to ``gradient_based``; it has no effect
+    with ``uniform`` sampling.
+  - range: [0,∞]
+
 * ``colsample_bytree``, ``colsample_bylevel``, ``colsample_bynode`` [default=1]
 
   - This is a family of parameters for subsampling of columns.

@@ -107,7 +107,7 @@ struct GPUHistMakerDevice {
                                                         HistShmemBytes(this->ctx_->Ordinal()))},
         param{std::move(_param)},
         sampler{std::make_unique<cuda_impl::Sampler>(info.num_row_, param.subsample,
-                                                     param.sampling_method)} {
+                                                     param.sampling_method, param.mvs_lambda)} {
     CHECK(column_sampler_);
     monitor.Init(std::string("GPUHistMakerDevice") + ctx_->Device().Name());
   }

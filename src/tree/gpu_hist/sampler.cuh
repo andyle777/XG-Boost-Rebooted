@@ -105,7 +105,7 @@ class UniformSampling : public SamplingStrategy {
 /** @brief Gradient-based sampling. */
 class GradientBasedSampling : public SamplingStrategy {
  public:
-  GradientBasedSampling(std::size_t n_samples, float subsample);
+  GradientBasedSampling(std::size_t n_samples, float subsample, float mvs_lambda);
   void Sample(Context const* ctx, linalg::MatrixView<GradientPairInt64> gpair,
               common::Span<GradientQuantiser const> roundings) override;
   void ApplySampling(Context const* ctx, linalg::Matrix<GradientPair>* value_gpair) override;
@@ -113,6 +113,7 @@ class GradientBasedSampling : public SamplingStrategy {
 
  private:
   float const subsample_;
+  float const mvs_lambda_;
   std::uint32_t seed_{0};
   std::size_t threshold_index_{0};
   // abs gradient
@@ -136,7 +137,7 @@ class GradientBasedSampling : public SamplingStrategy {
  */
 class Sampler {
  public:
-  Sampler(bst_idx_t n_samples, float subsample, int sampling_method);
+  Sampler(bst_idx_t n_samples, float subsample, int sampling_method, float mvs_lambda);
 
   /** @brief Sample from a DMatrix based on the given gradient pairs. */
   void Sample(Context const* ctx, linalg::MatrixView<GradientPairInt64> gpair,

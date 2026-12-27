@@ -57,6 +57,8 @@ struct TrainParam : public XGBoostParameter<TrainParam> {
   // sampling method
   enum SamplingMethod { kUniform = 0, kGradientBased = 1 };
   int sampling_method;
+  // lambda for gradient-based (MVS) sampling
+  float mvs_lambda;
   // whether to subsample columns in each split (node)
   float colsample_bynode;
   // whether to subsample columns in each level
@@ -144,6 +146,14 @@ struct TrainParam : public XGBoostParameter<TrainParam> {
             "Sampling method. 0: select random training instances uniformly. "
             "1: select random training instances with higher probability when the "
             "gradient and hessian are larger. (cf. CatBoost)");
+    DMLC_DECLARE_FIELD(mvs_lambda)
+        .set_default(0.1f)
+        .set_lower_bound(0.0f)
+        .describe(
+            "Lambda for gradient-based (MVS) sampling: per-row score is "
+            "sqrt(g^2 + mvs_lambda * h^2) summed over targets. 0 uses the "
+            "gradient magnitude only. Only used when sampling_method is "
+            "gradient_based.");
     DMLC_DECLARE_FIELD(colsample_bynode)
         .set_range(0.0f, 1.0f)
         .set_default(1.0f)
