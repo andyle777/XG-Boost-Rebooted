@@ -303,6 +303,46 @@ class TestBasic:
         assert isinstance(cv, dict)
         assert len(cv) == (4)
 
+    def test_cv_splitter_with_label_bounds(self):
+        # A scikit-learn splitter object should work for data without a plain
+        # label array, e.g. `survival:aft` with only label bounds set.
+        from sklearn.model_selection import KFold
+
+        rng = np.random.default_rng(0)
+        X = rng.normal(size=(60, 4))
+        y = rng.uniform(1.0, 2.0, size=60)
+        dtrain = xgb.DMatrix(X, label_lower_bound=y, label_upper_bound=y + 1.0)
+        params = {"objective": "survival:aft"}
+        kf = KFold(n_splits=3)
+
+        expected = xgb.cv(params, dtrain, 2, nfold=3, as_pandas=False)
+        for folds in (list(kf.split(X)), kf):
+            result = xgb.cv(params, dtrain, 2, folds=folds, as_pandas=False)
+            assert result.keys() == expected.keys()
+            assert all(len(v) == 2 for v in result.values())
+
+    def test_cv_stratified_with_label_bounds(self):
+        # Stratified CV is undefined without a label array; it must fail
+        # with a clear error instead of a scikit-learn complaint about
+        # inconsistent sample counts, on both stratified entry points.
+        from sklearn.model_selection import StratifiedKFold
+
+        rng = np.random.default_rng(0)
+        X = rng.normal(size=(60, 4))
+        y = rng.uniform(1.0, 2.0, size=60)
+        dtrain = xgb.DMatrix(X, label_lower_bound=y, label_upper_bound=y + 1.0)
+        params = {"objective": "survival:aft"}
+
+        with pytest.raises(xgb.core.XGBoostError, match="requires a label"):
+            xgb.cv(params, dtrain, 2, nfold=3, stratified=True)
+        with pytest.raises(xgb.core.XGBoostError, match="requires a label"):
+            xgb.cv(
+                params,
+                dtrain,
+                2,
+                folds=StratifiedKFold(n_splits=3),
+            )
+
     def test_cv_explicit_fold_indices_labels(self):
         params = {"max_depth": 2, "eta": 1, "objective": "reg:squarederror"}
         N = 100
