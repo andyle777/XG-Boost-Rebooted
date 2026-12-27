@@ -74,6 +74,25 @@ def test_predict_proba_logitraw():
     np.testing.assert_allclose(proba[:, 1], expit(raw), rtol=1e-5)
 
 
+def test_predict_proba_single_class():
+    # Fitting on a single class should give one probability column per entry
+    # in `classes_`, like `sklearn.dummy.DummyClassifier` does, instead of
+    # expanding the binary output into two columns.
+    X = rng.standard_normal(size=(100, 4))
+    y = np.zeros(100, dtype=np.int64)
+
+    clf = xgb.XGBClassifier(n_estimators=5)
+    clf.fit(X, y)
+    assert clf.classes_.tolist() == [0]
+    assert clf.n_classes_ == 1
+
+    proba = clf.predict_proba(X[:3])
+    assert proba.shape == (3, 1)
+    assert np.all(proba >= 0.0) and np.all(proba <= 1.0)
+    # The model has only ever seen class 0.
+    assert np.all(proba > 0.5)
+
+
 @pytest.mark.parametrize("objective", ["multi:softmax", "multi:softprob"])
 def test_multiclass_classification(objective):
     from sklearn.datasets import load_iris
