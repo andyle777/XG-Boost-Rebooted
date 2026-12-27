@@ -1,4 +1,5 @@
 """Tests for the fork's tunable MVS lambda (``mvs_lambda``) parameter."""
+
 import json
 
 import numpy as np
@@ -35,6 +36,7 @@ def test_config_round_trip_default():
     # generic_param may or may not hold it; check whole config text as fallback
     raw = bst.save_config()
     assert "mvs_lambda" in raw
+
     # Extract the value wherever it lives in the config tree.
     def find(obj, key):
         if isinstance(obj, dict):
