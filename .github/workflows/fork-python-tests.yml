@@ -1,0 +1,59 @@
+# Fork-specific workflow for XG-Boost-Rebooted.
+#
+# Upstream's own workflows assume dmlc organisation infrastructure (custom
+# container images, self-hosted runners, R/JVM/Spark matrices). This workflow
+# gives the fork a self-contained check instead: build the shared library the
+# documented way (see doc/build.rst), install the Python package against it,
+# and run the Python regression tests that cover the fork's changes together
+# with their neighbouring test files.
+#
+# Note: GitHub disables Actions on forks until they are enabled in the fork's
+# Settings -> Actions page.
+name: Fork Python Tests
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "python-package/**"
+      - "tests/python/**"
+      - ".github/workflows/fork-python-tests.yml"
+  pull_request:
+    branches: [master]
+    paths:
+      - "python-package/**"
+      - "tests/python/**"
+      - ".github/workflows/fork-python-tests.yml"
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build libxgboost
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4
+
+      - name: Install the Python package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Reuses the lib/libxgboost.so built above instead of recompiling.
+          python -m pip install ./python-package
+          python -m pip install pytest scikit-learn pandas hypothesis
+
+      - name: Run the fork regression tests
+        run: |
+          python -m pytest \
+            tests/python/test_callback.py \
+            tests/python/test_basic.py \
+            tests/python/test_with_sklearn.py \
+            tests/python/test_updaters.py \
+            -q
