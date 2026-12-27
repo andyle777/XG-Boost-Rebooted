@@ -600,7 +600,7 @@ class MultiTargetHistMaker {
       : ctx_{ctx},
         param_{std::move(param)},
         batch_ptr_{std::move(batch_ptr)},
-        sampler_{batch_ptr_.back(), param_.subsample, param_.sampling_method},
+        sampler_{batch_ptr_.back(), param_.subsample, param_.sampling_method, param_.mvs_lambda},
         hist_param_{hist_param},
         cuts_{std::move(cuts)},
         feature_groups_{std::make_unique<FeatureGroups>(*cuts_, dense_compressed,

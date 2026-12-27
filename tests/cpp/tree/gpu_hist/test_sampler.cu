@@ -53,7 +53,7 @@ void VerifySampling(float subsample, int sampling_method, bst_target_t n_targets
   CalcFloatGrad(gpair_i64.HostView(), common::Span{h_quantizers}, &gpair);
   auto sum_gpair = sum_gradients(gpair.HostView());
   // sample
-  Sampler sampler{kRows, subsample, sampling_method};
+  Sampler sampler{kRows, subsample, sampling_method, 0.1f};
   sampler.Sample(&ctx, gpair_i64.View(ctx.Device()), quantizer.DeviceSpan());
   // Refresh float gradient after sampling
   CalcFloatGrad(gpair_i64.HostView(), common::Span{h_quantizers}, &gpair);
@@ -99,7 +99,7 @@ TEST(GpuSampler, ApplySampling) {
   linalg::Matrix<GradientPair> original_split;
   CalcFloatGrad(split_gpair.HostView(), dh::ToSpan(h_roundings), &original_split);
 
-  Sampler sampler{n_samples, kSubsample, kSamplingMethod};
+  Sampler sampler{n_samples, kSubsample, kSamplingMethod, 0.1f};
   sampler.Sample(&ctx, split_gpair.View(ctx.Device()), quantizer.DeviceSpan());
 
   // Generate value gradient (more targets than split)
@@ -145,7 +145,7 @@ TEST(GpuSampler, ZeroSampleRows) {
       auto [split_gpair, quantizer] =
           GenerateGradientsFixedPoint(&ctx, kRows, kSplitTargets, 1.0f, 2.0f);
       auto value_gpair = GenerateRandomGradients(&ctx, kRows, kValueTargets, 1.0f, 2.0f);
-      Sampler sampler{kRows, subsample, sampling_method};
+      Sampler sampler{kRows, subsample, sampling_method, 0.1f};
       sampler.Sample(&ctx, split_gpair.View(ctx.Device()), quantizer.DeviceSpan());
       sampler.ApplySampling(&ctx, &value_gpair.gpair);
 
