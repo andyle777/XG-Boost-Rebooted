@@ -126,6 +126,34 @@ class TestTreeMethod:
         note(str(result))
         assert tm.non_increasing(result["train"][dataset.metric])
 
+    @pytest.mark.xfail(
+        reason="https://github.com/dmlc/xgboost/issues/13035: `approx` reuses "
+        "a stale hessian-weighted sketch from an earlier training on the same "
+        "DMatrix for constant-hessian objectives.",
+        strict=True,
+    )
+    def test_approx_sketch_not_reused_across_trainings(self) -> None:
+        # Training must not depend on what a DMatrix was used for before: an
+        # earlier `approx` run with row subsampling leaves a sketch weighted
+        # by that sample in the DMatrix cache, and a later training with a
+        # constant-hessian objective (`reg:squarederror`) reuses it because
+        # the sketch is not regenerated.
+        rng = np.random.default_rng(0)
+        X = rng.normal(size=(2000, 5))
+        y = X[:, 0] ** 2 + X[:, 1]
+        params = {
+            "tree_method": "approx",
+            "objective": "reg:squarederror",
+            "max_bin": 16,
+        }
+        fresh = xgb.DMatrix(X, y)
+        used = xgb.DMatrix(X, y)
+        xgb.train({**params, "subsample": 0.5}, used, num_boost_round=1)
+
+        p = xgb.train(params, fresh, num_boost_round=10).predict(fresh)
+        q = xgb.train(params, used, num_boost_round=10).predict(used)
+        np.testing.assert_allclose(p, q)
+
     @pytest.mark.skipif(**tm.no_sklearn())
     def test_pruner(self) -> None:
         import sklearn
