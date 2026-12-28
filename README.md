@@ -20,6 +20,8 @@
 
 ## This fork — XG-Boost-Rebooted
 
+**CI maintenance (28 Dec 2026):** the [fork Python suite](https://github.com/andyle777/XG-Boost-Rebooted/actions/runs/52175764684) succeeded at `2af64896`. The Windows ARM64 wheel build reached artifact publication but [the upstream S3 upload failed](https://github.com/andyle777/XG-Boost-Rebooted/actions/runs/52175764654) for lack of upstream credentials. This maintenance change restricts those upstream-only S3 uploads to `dmlc/xgboost`; the local GitHub artifact and downstream wheel test remain intact. Full matrix verification is pending.
+
 Fork of [dmlc/xgboost](https://github.com/dmlc/xgboost). **All credit for XGBoost itself belongs to its original creators**: the DMLC community and the contributors in [CONTRIBUTORS.md](CONTRIBUTORS.md), founded on Tianqi Chen and Carlos Guestrin's *XGBoost: A Scalable Tree Boosting System* (KDD 2016). Apache-2.0; the LICENSE is unchanged. This fork's delta is small, tested, and listed in full:
 
 - **`python-package/xgboost/callback.py`** — `TrainingCheckPoint(directory=...)` failed when the checkpoint directory did not exist yet; `before_training` now creates it. Test: `test_check_point_creates_directory`.
